@@ -28,6 +28,19 @@ jobs:
           if [ "$listing" != "$manifest" ] || [ "$package" != "workshop-jigs-$manifest.zip" ]; then exit 1; fi
           echo "version=$manifest" >> "$GITHUB_OUTPUT"
 
+      - name: Check the Workshop listing's limits
+        run: |
+          summary=$(jq -r '.summary | length' solidcraft-workshop.json)
+          tags=$(jq -r '.tags | length' solidcraft-workshop.json)
+          if [ "$summary" -gt 160 ]; then
+            echo "::error::solidcraft-workshop.json: summary has $summary characters; the Workshop takes at most 160"
+            exit 1
+          fi
+          if [ "$tags" -gt 10 ]; then
+            echo "::error::solidcraft-workshop.json: $tags tags; the Workshop takes at most 10"
+            exit 1
+          fi
+
       - name: Check docs and dialogs
         run: |
           node scripts/check-docs.mjs
