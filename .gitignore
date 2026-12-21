@@ -1,0 +1,6 @@
+crate/target/
+workshop-jigs/workshop-jigs.wasm
+workshop-jigs.zip
+workshop-jigs-*.zip
+SHA256SUMS.txt
+out/

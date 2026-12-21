@@ -1,0 +1,385 @@
+{
+  "id": "workshop-jigs",
+  "name": "Workshop Jigs",
+  "version": "0.1.0",
+  "min_host_version": "0.68.0",
+  "description": "Precision woodworking and shop jigs: 2/4-corner router radius templates, 90° and angled drill guides, System 32 & 96 mm MFT hole-grid jigs, 20 mm bench dogs, and 90° clamping squares.",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "updates": {
+    "github": "Hainlein4711/solidcraft-workshop-jigs"
+  },
+  "runtime": {
+    "module": "workshop-jigs.wasm",
+    "commands": [
+      "inspect.measure",
+      "solid.box",
+      "solid.cylinder",
+      "solid.extrude",
+      "solid.fillet",
+      "solid.chamfer",
+      "sketch.create",
+      "sketch.line",
+      "sketch.arc.center_point",
+      "sketch.circle.center",
+      "sketch.finish",
+      "view.fit",
+      "plugin.preview"
+    ],
+    "ribbon_groups": [
+      {
+        "label": "Workshop Jigs",
+        "entries": [
+          "router-radius-jig",
+          "drill-guide-block",
+          "system32-mft-jig",
+          "mft-bench-dog",
+          "clamping-square"
+        ],
+        "icon": "icons/workshop-jigs.svg"
+      }
+    ],
+    "entries": [
+      {
+        "name": "router-radius-jig",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Router Corner Radius Jig",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Radius Jig",
+          "x-solidcraft-icon": "icons/router-radius.svg",
+          "properties": {
+            "corners": {
+              "type": "string",
+              "title": "Active corners",
+              "default": "4",
+              "x-solidcraft-section": "Corner radii",
+              "oneOf": [
+                { "const": "2", "title": "2 radii (compact plate)" },
+                { "const": "4", "title": "4 radii (square plate)" }
+              ]
+            },
+            "r1": { "type": "number", "title": "Radius 1", "unit": "mm", "default": 10.0, "minimum": 3.0, "maximum": 60.0 },
+            "r2": { "type": "number", "title": "Radius 2", "unit": "mm", "default": 15.0, "minimum": 3.0, "maximum": 60.0 },
+            "r3": {
+              "type": "number",
+              "title": "Radius 3",
+              "unit": "mm",
+              "default": 20.0,
+              "minimum": 3.0,
+              "maximum": 60.0,
+              "x-solidcraft-visible-when": { "field": "corners", "eq": "4" }
+            },
+            "r4": {
+              "type": "number",
+              "title": "Radius 4",
+              "unit": "mm",
+              "default": 30.0,
+              "minimum": 3.0,
+              "maximum": 60.0,
+              "x-solidcraft-visible-when": { "field": "corners", "eq": "4" }
+            },
+            "plate_thickness": {
+              "type": "number",
+              "title": "Plate thickness",
+              "unit": "mm",
+              "default": 8.0,
+              "minimum": 4.0,
+              "maximum": 20.0,
+              "x-solidcraft-section": "Guide geometry"
+            },
+            "fence_height": {
+              "type": "number",
+              "title": "Alignment fence height",
+              "unit": "mm",
+              "default": 10.0,
+              "minimum": 4.0,
+              "maximum": 25.0
+            },
+            "guide_offset": {
+              "type": "number",
+              "title": "Guide bushing offset (0 = flush-trim bit)",
+              "unit": "mm",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 15.0
+            }
+          }
+        }
+      },
+      {
+        "name": "drill-guide-block",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Drill & Dowel Guide Block",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Drill Guide",
+          "x-solidcraft-icon": "icons/drill-guide.svg",
+          "properties": {
+            "hole_diameter": {
+              "type": "number",
+              "title": "Drill / bushing bore diameter",
+              "unit": "mm",
+              "default": 8.2,
+              "minimum": 2.0,
+              "maximum": 25.0,
+              "x-solidcraft-section": "Bore layout"
+            },
+            "angle_deg": {
+              "type": "number",
+              "title": "Bore angle (90 = vertical)",
+              "unit": "deg",
+              "default": 90.0,
+              "minimum": 15.0,
+              "maximum": 90.0
+            },
+            "layout": {
+              "type": "string",
+              "title": "Hole layout",
+              "default": "row",
+              "oneOf": [
+                { "const": "single", "title": "Single bore" },
+                { "const": "row", "title": "Inline row" }
+              ]
+            },
+            "hole_count": {
+              "type": "integer",
+              "title": "Number of bores",
+              "default": 3,
+              "minimum": 2,
+              "maximum": 6,
+              "x-solidcraft-visible-when": { "field": "layout", "eq": "row" }
+            },
+            "hole_spacing": {
+              "type": "number",
+              "title": "Center-to-center spacing",
+              "unit": "mm",
+              "default": 32.0,
+              "minimum": 10.0,
+              "maximum": 100.0,
+              "x-solidcraft-visible-when": { "field": "layout", "eq": "row" }
+            },
+            "guide_style": {
+              "type": "string",
+              "title": "Alignment style",
+              "default": "edge-fence",
+              "x-solidcraft-section": "Block & fence",
+              "oneOf": [
+                { "const": "edge-fence", "title": "Flat block with single edge fence" },
+                { "const": "self-centering", "title": "U-channel (workpiece width)" }
+              ]
+            },
+            "workpiece_width": {
+              "type": "number",
+              "title": "Workpiece thickness / width",
+              "unit": "mm",
+              "default": 18.0,
+              "minimum": 8.0,
+              "maximum": 60.0,
+              "x-solidcraft-visible-when": { "field": "guide_style", "eq": "self-centering" }
+            },
+            "block_height": {
+              "type": "number",
+              "title": "Guide height",
+              "unit": "mm",
+              "default": 28.0,
+              "minimum": 15.0,
+              "maximum": 60.0
+            }
+          }
+        }
+      },
+      {
+        "name": "system32-mft-jig",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "System 32 / MFT 96 mm Grid Jig",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Grid Jig",
+          "x-solidcraft-icon": "icons/mft-grid-jig.svg",
+          "properties": {
+            "standard": {
+              "type": "string",
+              "title": "Grid standard",
+              "default": "system32",
+              "x-solidcraft-section": "Standard",
+              "oneOf": [
+                { "const": "system32", "title": "System 32 shelf-pin jig (32 mm pitch, 37 mm inset)" },
+                { "const": "mft-96", "title": "MFT 96 mm table drilling template" }
+              ]
+            },
+            "pin_holes": {
+              "type": "integer",
+              "title": "Number of 5 mm holes",
+              "default": 6,
+              "minimum": 3,
+              "maximum": 12,
+              "x-solidcraft-visible-when": { "field": "standard", "eq": "system32" }
+            },
+            "edge_inset": {
+              "type": "number",
+              "title": "Edge inset",
+              "unit": "mm",
+              "default": 37.0,
+              "minimum": 20.0,
+              "maximum": 80.0,
+              "x-solidcraft-visible-when": { "field": "standard", "eq": "system32" }
+            },
+            "mft_cols": {
+              "type": "integer",
+              "title": "MFT columns (96 mm pitch)",
+              "default": 3,
+              "minimum": 2,
+              "maximum": 4,
+              "x-solidcraft-visible-when": { "field": "standard", "eq": "mft-96" }
+            },
+            "mft_rows": {
+              "type": "integer",
+              "title": "MFT rows (96 mm pitch)",
+              "default": 2,
+              "minimum": 2,
+              "maximum": 4,
+              "x-solidcraft-visible-when": { "field": "standard", "eq": "mft-96" }
+            },
+            "mft_bushing": {
+              "type": "string",
+              "title": "MFT bore diameter",
+              "default": "30mm-bushing",
+              "x-solidcraft-visible-when": { "field": "standard", "eq": "mft-96" },
+              "oneOf": [
+                { "const": "20mm-direct", "title": "20 mm (direct 20 mm Forstner / dog)" },
+                { "const": "30mm-bushing", "title": "30 mm (30 mm copy ring + 20 mm router bit)" }
+              ]
+            },
+            "thickness": {
+              "type": "number",
+              "title": "Jig thickness",
+              "unit": "mm",
+              "default": 10.0,
+              "minimum": 5.0,
+              "maximum": 20.0
+            }
+          }
+        }
+      },
+      {
+        "name": "mft-bench-dog",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "20 mm MFT Bench Dog",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Bench Dog",
+          "x-solidcraft-icon": "icons/bench-dog.svg",
+          "properties": {
+            "shaft_diameter": {
+              "type": "number",
+              "title": "Shaft diameter",
+              "unit": "mm",
+              "default": 19.9,
+              "minimum": 19.0,
+              "maximum": 20.2,
+              "x-solidcraft-section": "Shaft"
+            },
+            "shaft_length": {
+              "type": "number",
+              "title": "Shaft length",
+              "unit": "mm",
+              "default": 22.0,
+              "minimum": 12.0,
+              "maximum": 60.0
+            },
+            "head_style": {
+              "type": "string",
+              "title": "Head style",
+              "default": "flat-stop",
+              "x-solidcraft-section": "Head",
+              "oneOf": [
+                { "const": "low-profile", "title": "Low-profile round (3 mm thin)" },
+                { "const": "flat-stop", "title": "Square flat-edge stop" },
+                { "const": "tall-peg", "title": "Tall cylindrical peg" }
+              ]
+            },
+            "head_height": {
+              "type": "number",
+              "title": "Head height",
+              "unit": "mm",
+              "default": 15.0,
+              "minimum": 3.0,
+              "maximum": 60.0
+            },
+            "through_bore": {
+              "type": "string",
+              "title": "Center bore",
+              "default": "m8",
+              "oneOf": [
+                { "const": "none", "title": "Solid" },
+                { "const": "m8", "title": "M8 through-hole (8.4 mm)" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "clamping-square",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "90° Clamping Square",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Clamping Square",
+          "x-solidcraft-icon": "icons/clamping-square.svg",
+          "properties": {
+            "leg_length": {
+              "type": "number",
+              "title": "Leg length",
+              "unit": "mm",
+              "default": 140.0,
+              "minimum": 70.0,
+              "maximum": 260.0,
+              "x-solidcraft-section": "Dimensions"
+            },
+            "leg_width": {
+              "type": "number",
+              "title": "Leg width",
+              "unit": "mm",
+              "default": 28.0,
+              "minimum": 16.0,
+              "maximum": 60.0
+            },
+            "thickness": {
+              "type": "number",
+              "title": "Thickness",
+              "unit": "mm",
+              "default": 22.0,
+              "minimum": 12.0,
+              "maximum": 50.0
+            },
+            "glue_relief": {
+              "type": "number",
+              "title": "Inside corner glue-relief radius",
+              "unit": "mm",
+              "default": 6.0,
+              "minimum": 0.0,
+              "maximum": 20.0
+            },
+            "clamp_slots": {
+              "type": "boolean",
+              "title": "Add F-clamp pass-through slots",
+              "default": true
+            }
+          }
+        }
+      }
+    ]
+  }
+}

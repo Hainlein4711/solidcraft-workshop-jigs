@@ -1,0 +1,15 @@
+{
+  "entry": "drill-guide-block",
+  "params": {
+    "hole_diameter": 8.2,
+    "angle_deg": 90.0,
+    "layout": "row",
+    "hole_count": 3,
+    "guide_style": "self-centering",
+    "workpiece_width": 18.0
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "hole_count": 3, "guide_style": "self-centering" } }
+  }
+}

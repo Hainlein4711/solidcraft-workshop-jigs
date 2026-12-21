@@ -1,0 +1,13 @@
+{
+  "entry": "system32-mft-jig",
+  "params": {
+    "standard": "mft-96",
+    "mft_cols": 3,
+    "mft_rows": 2,
+    "mft_bushing": "30mm-bushing"
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "standard": "mft-96" } }
+  }
+}

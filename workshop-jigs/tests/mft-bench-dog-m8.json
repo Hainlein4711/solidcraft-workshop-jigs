@@ -1,0 +1,12 @@
+{
+  "entry": "mft-bench-dog",
+  "params": {
+    "shaft_diameter": 19.9,
+    "head_style": "flat-stop",
+    "through_bore": "m8"
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "head_style": "flat-stop", "through_bore": "m8" } }
+  }
+}

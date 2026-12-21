@@ -1,0 +1,13 @@
+{
+  "entry": "clamping-square",
+  "params": {
+    "leg_length": 140.0,
+    "leg_width": 28.0,
+    "thickness": 22.0,
+    "clamp_slots": true
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "leg_length_mm": 140.0 } }
+  }
+}

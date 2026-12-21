@@ -1,0 +1,12 @@
+{
+  "entry": "system32-mft-jig",
+  "params": {
+    "standard": "system32",
+    "pin_holes": 6,
+    "edge_inset": 37.0
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "standard": "system32" } }
+  }
+}

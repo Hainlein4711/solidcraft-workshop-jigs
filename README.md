@@ -1,0 +1,65 @@
+# Workshop Jigs for SolidCraft
+
+![Workshop Jigs overview](images/workshop-card.png)
+
+Precision woodworking and shop jigs in clean-room Rust/WebAssembly: 2/4-corner router radius templates, 90° and angled drill/dowel guides, System 32 & 96 mm MFT hole-grid templates, 20 mm bench dogs, and 90° clamping squares.
+
+**Requires SolidCraft 0.68.0 or newer.** If the install fails, update SolidCraft first.
+
+## Install
+
+1. **SolidCraft Workshop:** Open [Workshop Jigs on SolidCraft Workshop](https://workshop.solidcraft.io/plugin/hainlein/workshop-jigs) and click **Open in SolidCraft**.
+2. **Or Install from URL:** In SolidCraft choose **Preferences › Plugins › Install from URL…** and enter:
+   ```text
+   Hainlein4711/solidcraft-workshop-jigs
+   ```
+
+The plugin requests no folder access, no command groups, and no network permissions.
+
+## Tools
+
+All five tools are in the **Workshop Jigs** drop-down.
+
+| Tool | In the Workshop Jigs drop-down | Description |
+|---|---|---|
+| `router-radius-jig` | **Router Corner Radius Jig** | 2- or 4-corner router template with selectable radii (`3–60 mm`), alignment fences, and optional guide-bushing offset. |
+| `drill-guide-block` | **Drill & Dowel Guide Block** | Single or inline row drill guide (`15°–90°`), with single edge fence or self-centering U-channel. |
+| `system32-mft-jig` | **System 32 / MFT 96 mm Grid Jig** | System 32 shelf-pin jig (32 mm pitch, 37 mm inset) or MFT 96 mm template (20 mm direct or 30 mm copy-ring bores). |
+| `mft-bench-dog` | **20 mm MFT Bench Dog** | Support-free 20 mm bench dog (`low-profile`, `flat-stop`, or `tall-peg`) with optional M8 through-hole. |
+| `clamping-square` | **90° Clamping Square** | L-shaped 90° glue-up square with inside glue-relief notch and F-clamp pass-through slots. |
+
+## Previews
+
+| Router Radius Jig | Self-Centering Drill Guide | System 32 Shelf-Pin Jig |
+|---|---|---|
+| ![4-corner router radius jig](images/router-radius-jig.png) | ![Self-centering drill guide block](images/drill-guide-block.png) | ![System 32 shelf-pin jig](images/system32-jig.png) |
+
+| MFT 96 mm Grid Jig | 20 mm MFT Bench Dog | 90° Clamping Square |
+|---|---|---|
+| ![MFT 96 mm drilling template](images/mft-96-jig.png) | ![20 mm bench dog with M8 bore](images/mft-bench-dog.png) | ![90 degree clamping square](images/clamping-square.png) |
+
+## Build & Test
+
+```sh
+./build.sh
+```
+
+## Works well with
+
+- **[Vac Adapter](https://workshop.solidcraft.io/plugin/hainlein/vac-adapter)** — Custom dust-extraction couplers, reducers, and blast gates for shop tools.
+- **[Joinery](https://workshop.solidcraft.io/plugin/hainlein/joinery)** — Box joints, dovetails, dowels, and cut lists for woodworking assemblies.
+- **[Wall Mounts](https://workshop.solidcraft.io/plugin/hainlein/wall-mounts)** — French cleats, SKÅDIS, and pegboard mounts for organizing your shop.
+
+## Feedback
+
+Leave a comment on the [SolidCraft Workshop page](https://workshop.solidcraft.io/plugin/hainlein/workshop-jigs) or open an issue on [GitHub Issues](https://github.com/Hainlein4711/solidcraft-workshop-jigs/issues). Every comment is read and answered.
+
+## Support
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B.svg?logo=ko-fi&logoColor=white)](https://ko-fi.com/hainlein) [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/spookyger0)
+
+Workshop Jigs is free and open-source (`MIT OR Apache-2.0`).
+
+## Licence
+
+MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`).

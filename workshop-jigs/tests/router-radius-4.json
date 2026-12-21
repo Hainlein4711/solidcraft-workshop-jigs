@@ -1,0 +1,14 @@
+{
+  "entry": "router-radius-jig",
+  "params": {
+    "corners": "4",
+    "r1": 10.0,
+    "r2": 15.0,
+    "r3": 20.0,
+    "r4": 30.0
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "corners": 4 } }
+  }
+}

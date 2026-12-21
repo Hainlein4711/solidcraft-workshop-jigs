@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "workshop-jigs",
+  "name": "Workshop Jigs",
+  "kind": "plugin",
+  "version": "0.1.0",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.68.0",
+  "summary": "Precision woodworking and shop jigs: 2/4-corner router radius templates, drill guides, System 32 & 96 mm MFT templates, 20 mm bench dogs, and 90° clamping squares.",
+  "description": "README.md",
+  "category": "tools",
+  "tags": [
+    "woodworking",
+    "jigs",
+    "mft",
+    "router",
+    "system32",
+    "bench-dog",
+    "drill-guide",
+    "clamping-square",
+    "workshop",
+    "tools"
+  ],
+  "permissions": [],
+  "files": [
+    { "asset": "workshop-jigs-0.1.0.zip", "role": "package" },
+    { "path": "images/workshop-card.png", "role": "image" },
+    { "path": "images/router-radius-jig.png", "role": "image" },
+    { "path": "images/drill-guide-block.png", "role": "image" },
+    { "path": "images/system32-jig.png", "role": "image" },
+    { "path": "images/mft-96-jig.png", "role": "image" },
+    { "path": "images/mft-bench-dog.png", "role": "image" },
+    { "path": "images/clamping-square.png", "role": "image" }
+  ]
+}
