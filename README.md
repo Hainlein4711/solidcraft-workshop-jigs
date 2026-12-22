@@ -28,6 +28,10 @@ All five tools are in the **Workshop Jigs** drop-down.
 | `mft-bench-dog` | **20 mm MFT Bench Dog** | Support-free 20 mm bench dog (`low-profile`, `flat-stop`, or `tall-peg`) with optional M8 through-hole. |
 | `clamping-square` | **90° Clamping Square** | L-shaped 90° glue-up square with inside glue-relief notch and F-clamp pass-through slots. |
 
+## In SolidCraft
+
+![Workshop Jigs in SolidCraft](images/in-app.png)
+
 ## Previews
 
 | Router Radius Jig | Self-Centering Drill Guide | System 32 Shelf-Pin Jig |
