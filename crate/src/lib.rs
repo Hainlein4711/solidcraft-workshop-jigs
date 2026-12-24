@@ -3,6 +3,8 @@
 mod clamping_square;
 #[allow(dead_code)]
 mod common;
+#[cfg(test)]
+mod probe;
 mod drill_guide_block;
 mod mft_bench_dog;
 mod router_radius_jig;

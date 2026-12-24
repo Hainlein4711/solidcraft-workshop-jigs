@@ -1,0 +1,16 @@
+{
+  "entry": "drill-guide-block",
+  "params": {
+    "angle_deg": 60,
+    "guide_style": "self-centering",
+    "workpiece_width": 30
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "total": {
+        "volume_mm3": 131516.291
+      }
+    }
+  }
+}

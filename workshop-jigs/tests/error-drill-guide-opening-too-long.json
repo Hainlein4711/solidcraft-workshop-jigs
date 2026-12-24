@@ -1,0 +1,12 @@
+{
+  "entry": "drill-guide-block",
+  "params": {
+    "guide_style": "self-centering",
+    "angle_deg": 20.0,
+    "workpiece_width": 18.0
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "wider than the workpiece"
+  }
+}
