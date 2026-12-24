@@ -1,7 +1,7 @@
 {
   "id": "workshop-jigs",
   "name": "Workshop Jigs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_host_version": "0.68.0",
   "description": "Precision woodworking and shop jigs: 2/4-corner router radius templates, 90° and angled drill guides, System 32 & 96 mm MFT hole-grid jigs, 20 mm bench dogs, and 90° clamping squares.",
   "capabilities": [

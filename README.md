@@ -23,8 +23,8 @@ All five tools are in the **Workshop Jigs** drop-down.
 | Tool | In the Workshop Jigs drop-down | Description |
 |---|---|---|
 | `router-radius-jig` | **Router Corner Radius Jig** | 2- or 4-corner router template with selectable radii (`3–60 mm`), alignment fences, and optional guide-bushing offset. |
-| `drill-guide-block` | **Drill & Dowel Guide Block** | Single or inline row drill guide (`15°–90°`), with single edge fence or self-centering U-channel. |
-| `system32-mft-jig` | **System 32 / MFT 96 mm Grid Jig** | System 32 shelf-pin jig (32 mm pitch, 37 mm inset) or MFT 96 mm template (20 mm direct or 30 mm copy-ring bores). |
+| `drill-guide-block` | **Drill & Dowel Guide Block** | Single or inline row drill guide (`15°–90°`), with single edge fence or self-centering U-channel. Fence and channel sit on the side that faces the workpiece; an angled bore leaves the block exactly there, in the middle of the channel. |
+| `system32-mft-jig` | **System 32 / MFT 96 mm Grid Jig** | System 32 shelf-pin jig (32 mm pitch, 37 mm inset measured from the inner face of the fence, where the panel edge rests) or MFT 96 mm template (20 mm direct or 30 mm copy-ring bores). |
 | `mft-bench-dog` | **20 mm MFT Bench Dog** | Support-free 20 mm bench dog (`low-profile`, `flat-stop`, or `tall-peg`) with optional M8 through-hole. |
 | `clamping-square` | **90° Clamping Square** | L-shaped 90° glue-up square with inside glue-relief notch and F-clamp pass-through slots. |
 

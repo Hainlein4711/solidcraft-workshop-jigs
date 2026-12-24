@@ -34,9 +34,11 @@ pub fn request(params: &Value) -> Result<GridJigRequest, PlanError> {
 
 pub fn steps(r: &GridJigRequest, origin_x: f64, preview: bool) -> Vec<Step> {
     let mut out = Vec::new();
+    // The workpiece edge rests against the inner face of this fence, so the inset counts from there.
+    let fence = 6.0;
     if r.standard == "system32" {
         let len_x = f64::from(r.pin_holes - 1) * 32.0 + 40.0;
-        let width_y = r.edge_inset + 20.0;
+        let width_y = fence + r.edge_inset + 20.0;
         let x0 = origin_x;
         let cx = origin_x + len_x / 2.0;
 
@@ -54,7 +56,7 @@ pub fn steps(r: &GridJigRequest, origin_x: f64, preview: bool) -> Vec<Step> {
             "",
             &Block::new(
                 [x0, 0.0, r.thickness],
-                [x0 + len_x, 6.0, r.thickness + 10.0],
+                [x0 + len_x, fence, r.thickness + 10.0],
             ),
             "join",
         ));
@@ -66,7 +68,7 @@ pub fn steps(r: &GridJigRequest, origin_x: f64, preview: bool) -> Vec<Step> {
                 0,
                 false,
                 "",
-                [hx, r.edge_inset, -OVERRUN],
+                [hx, fence + r.edge_inset, -OVERRUN],
                 5.1,
                 r.thickness + 2.0 * OVERRUN,
                 None,
@@ -120,4 +122,24 @@ pub fn reply(r: &GridJigRequest, body: &str) -> Value {
         "standard": r.standard,
         "thickness_mm": round(r.thickness)
     })
+}
+
+#[cfg(test)]
+mod function_tests {
+    use super::*;
+    use crate::probe::{Model, Y};
+
+    /// The workpiece edge rests against the fence, so the inset counts from the fence's inner face.
+    #[test]
+    fn holes_sit_at_the_inset_from_the_fence() {
+        for inset in [20.0, 37.0, 80.0] {
+            let r = request(&json!({"edge_inset": inset})).unwrap();
+            let m = Model::new(&steps(&r, 0.0, false), 0);
+            let fence = m.runs([20.0, 0.0, r.thickness + 5.0], Y, 200.0)[0].1;
+            let (a, b) = m.gaps([20.0, 0.0, r.thickness / 2.0], Y, 200.0)[0];
+            let got = (a + b) / 2.0 - fence;
+            assert!((got - inset).abs() < 0.05, "inset {inset}: drills at {got}");
+            assert!(m.solid([20.0, (a + b) / 2.0 + 12.0, r.thickness / 2.0]));
+        }
+    }
 }

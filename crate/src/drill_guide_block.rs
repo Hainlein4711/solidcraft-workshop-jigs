@@ -44,7 +44,7 @@ pub fn request(params: &Value) -> Result<DrillGuideRequest, PlanError> {
             "bore diameter too wide for workpiece_width self-centering block",
         ));
     }
-    Ok(DrillGuideRequest {
+    let r = DrillGuideRequest {
         hole_diameter,
         angle_deg,
         layout,
@@ -53,7 +53,20 @@ pub fn request(params: &Value) -> Result<DrillGuideRequest, PlanError> {
         guide_style,
         workpiece_width,
         block_height,
-    })
+    };
+    let opening = round(r.hole_diameter / lean_rad(&r).cos());
+    if r.guide_style == "self-centering" && r.angle_deg < 90.0 && opening > r.workpiece_width {
+        return Err(field(
+            "angle_deg",
+            format!("the bore would open {opening} mm long, wider than the workpiece"),
+        ));
+    }
+    Ok(r)
+}
+
+/// How far the bores lean from vertical.
+fn lean_rad(r: &DrillGuideRequest) -> f64 {
+    (90.0 - r.angle_deg).to_radians()
 }
 
 pub fn steps(r: &DrillGuideRequest, origin_x: f64) -> Vec<Step> {
@@ -63,15 +76,21 @@ pub fn steps(r: &DrillGuideRequest, origin_x: f64) -> Vec<Step> {
     let len_x = span + 2.0 * margin;
 
     let wall_y = 6.0;
-    let depth_y = if r.guide_style == "self-centering" {
-        r.workpiece_width + 2.0 * wall_y
+    let lean = lean_rad(r);
+    // The bore opens as an ellipse on the workpiece, this long either side of its middle.
+    let opening = r.hole_diameter / (2.0 * lean.cos());
+    let (exit_y, square_depth) = if r.guide_style == "self-centering" {
+        (wall_y + r.workpiece_width / 2.0, r.workpiece_width + 2.0 * wall_y)
     } else {
-        (r.hole_diameter + 18.0).max(30.0)
+        let d = (r.hole_diameter + 18.0).max(30.0);
+        ((d / 2.0).max(wall_y + 2.0 + opening), d)
     };
+    // An angled bore enters further out, so the block grows away from the fence with it.
+    let entry_y = exit_y + r.block_height * lean.tan();
+    let depth_y = square_depth.max(entry_y + opening + 6.0);
 
     let x0 = origin_x;
     let cx = origin_x + len_x / 2.0;
-    let cy = depth_y / 2.0;
 
     let mut out = Vec::new();
     // Main guide block
@@ -83,11 +102,25 @@ pub fn steps(r: &DrillGuideRequest, origin_x: f64) -> Vec<Step> {
         "new",
     ));
 
-    // Alignment fence / U-channel wings extending downward? No, extend upward or cut channel:
-    // Print upside-down on Z=0? Better: U-channel / fence sits on Z = 0..12, guide block sits on top?
-    // Wait: simplest & print-friendly: block rests on Z = 0..block_height, and fence/channel is cut from bottom Z = -OVERRUN..10
-    // or added on one side at Y = -wall_y..0, Z = 0..block_height+10.
-    // Let's keep Z >= 0: add fence/wings on Z = block_height .. block_height + 12 (printed upside down with bores vertical/angled)!
+    // Drill bores, leaning in the YZ plane from the entry (Z = 0) to the workpiece (Z = block_height).
+    // They are cut before the fences so that a steep bore leaves those whole.
+    let axis = [0.0, -lean.sin(), lean.cos()];
+    let overrun = r.hole_diameter / 2.0 * lean.tan() + 0.5;
+    for i in 0..count {
+        let bx = cx - span / 2.0 + f64::from(i) * r.hole_spacing;
+        out.push(cylinder_step(
+            0,
+            false,
+            "",
+            [bx, entry_y - axis[1] * overrun, -axis[2] * overrun],
+            r.hole_diameter,
+            r.block_height / lean.cos() + 2.0 * overrun,
+            if lean == 0.0 { None } else { Some(axis) },
+            "cut",
+        ));
+    }
+
+    // Fence or U-channel for the workpiece, on top so that the guide prints without supports.
     let fz0 = r.block_height;
     let fz1 = r.block_height + 12.0;
     if r.guide_style == "self-centering" {
@@ -103,8 +136,8 @@ pub fn steps(r: &DrillGuideRequest, origin_x: f64) -> Vec<Step> {
             false,
             "",
             &Block::new(
-                [x0, depth_y - wall_y, fz0],
-                [x0 + len_x, depth_y, fz1],
+                [x0, wall_y + r.workpiece_width, fz0],
+                [x0 + len_x, 2.0 * wall_y + r.workpiece_width, fz1],
             ),
             "join",
         ));
@@ -115,28 +148,6 @@ pub fn steps(r: &DrillGuideRequest, origin_x: f64) -> Vec<Step> {
             "",
             &Block::new([x0, 0.0, fz0], [x0 + len_x, wall_y, fz1]),
             "join",
-        ));
-    }
-
-    // Drill bores (angled in YZ plane)
-    let tilt = (90.0 - r.angle_deg).to_radians();
-    let axis = if tilt.abs() < 1e-6 {
-        None
-    } else {
-        Some([0.0, tilt.sin(), tilt.cos()])
-    };
-    let bore_len = r.block_height / tilt.cos().max(0.25) + 16.0;
-    for i in 0..count {
-        let bx = cx - span / 2.0 + f64::from(i) * r.hole_spacing;
-        out.push(cylinder_step(
-            0,
-            false,
-            "",
-            [bx, cy - 4.0 * tilt.sin(), -4.0],
-            r.hole_diameter,
-            bore_len,
-            axis,
-            "cut",
         ));
     }
 
@@ -151,4 +162,50 @@ pub fn reply(r: &DrillGuideRequest, body: &str) -> Value {
         "hole_count": if r.layout == "single" { 1 } else { r.hole_count },
         "guide_style": r.guide_style
     })
+}
+
+#[cfg(test)]
+mod function_tests {
+    use super::*;
+    use crate::probe::{Model, Y, Z, along};
+
+    /// The bore has to come out at the workpiece, guided by the block all the way.
+    #[test]
+    fn angled_bores_reach_the_workpiece() {
+        for style in ["edge-fence", "self-centering"] {
+            for angle in [90.0_f64, 75.0, 60.0, 45.0, 30.0] {
+                let p = json!({"guide_style": style, "angle_deg": angle, "workpiece_width": 30.0});
+                let r = request(&p).unwrap();
+                let m = Model::new(&steps(&r, 0.0), 0);
+                let (h, x) = (r.block_height, 14.0);
+                let at = |z: f64| {
+                    let gaps = m.gaps([x, 0.0, z], Y, 300.0);
+                    assert_eq!(gaps.len(), 1, "{style} {angle}: bore at z {z}: {gaps:?}");
+                    (gaps[0].0 + gaps[0].1) / 2.0
+                };
+                let (top, bottom) = (at(h - 0.05), at(0.05));
+                let lean = h / angle.to_radians().tan();
+                assert!(((top - bottom).abs() - lean).abs() < 0.2, "{style} {angle}: leans {}", top - bottom);
+                if style == "self-centering" {
+                    assert!((top - 21.0).abs() < 0.15, "{angle}: leaves the block at {top}, not the middle");
+                } else {
+                    assert!(top - r.hole_diameter / 2.0 > 6.0, "{angle}: bore cuts the fence");
+                }
+                for i in 1..10 {
+                    let c = along([x, bottom, 0.0], [0.0, (top - bottom) / h, 1.0], h * f64::from(i) / 10.0);
+                    assert!(!m.solid(c), "{style} {angle}: bore blocked at {c:?}");
+                    let side = r.hole_diameter / 2.0 + 1.0;
+                    assert!(m.solid([x - side, c[1], c[2]]) && m.solid([x + side, c[1], c[2]]));
+                }
+                // Nothing stands in the way of the workpiece.
+                assert!(m.clear([x, 21.0, h + 0.01], Z, 30.0));
+            }
+        }
+    }
+
+    #[test]
+    fn rejects_an_opening_wider_than_the_workpiece() {
+        let p = json!({"guide_style": "self-centering", "angle_deg": 20.0, "workpiece_width": 18.0});
+        assert!(request(&p).is_err());
+    }
 }
