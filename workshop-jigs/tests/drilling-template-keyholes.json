@@ -1,0 +1,45 @@
+{
+  "entry": "drilling-template",
+  "design": "drilling-part-keyhole.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Part",
+        "index": 3,
+        "point": [
+          79.6,
+          0,
+          22.7
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    },
+    "reply": {
+      "result": {
+        "marks": 2,
+        "keyholes": 2,
+        "size_mm": [
+          97,
+          27,
+          2.4
+        ],
+        "positions_mm": [
+          [
+            83.5,
+            13.5
+          ],
+          [
+            13.5,
+            13.5
+          ]
+        ]
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

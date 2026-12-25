@@ -1,0 +1,50 @@
+{
+  "entry": "drilling-template",
+  "design": "drilling-part-wall.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Part",
+        "index": 3,
+        "point": [
+          20.2,
+          0,
+          18.5
+        ]
+      }
+    ],
+    "max_diameter": 10
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    },
+    "reply": {
+      "result": {
+        "marks": 3,
+        "keyholes": 0,
+        "size_mm": [
+          122,
+          82,
+          2.4
+        ],
+        "positions_mm": [
+          [
+            58.5,
+            13.5
+          ],
+          [
+            108.5,
+            68.5
+          ],
+          [
+            13.5,
+            68.5
+          ]
+        ]
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

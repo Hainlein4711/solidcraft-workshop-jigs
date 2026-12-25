@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Drilling Template from Part</title>
+  <path d="M10 14 L54 14 L54 50 L10 50 Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="19" cy="23" r="3.5" fill="#328bd3"/>
+  <circle cx="45" cy="23" r="3.5" fill="#328bd3"/>
+  <circle cx="19" cy="41" r="3.5" fill="#328bd3"/>
+  <circle cx="45" cy="41" r="3.5" fill="#328bd3"/>
+  <path d="M32 22 L39 31 L34 31 L34 43 L30 43 L30 31 L25 31 Z" fill="#34465b"/>
+</svg>

@@ -1,9 +1,9 @@
 {
   "id": "workshop-jigs",
   "name": "Workshop Jigs",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "min_host_version": "0.68.0",
-  "description": "Precision woodworking and shop jigs: 2/4-corner router radius templates, 90° and angled drill guides, System 32 & 96 mm MFT hole-grid jigs, 20 mm bench dogs, and 90° clamping squares.",
+  "description": "Precision woodworking and shop jigs: 2/4-corner router radius templates, 90° and angled drill guides, System 32 & 96 mm MFT hole-grid jigs, 20 mm bench dogs, clamping squares, and drilling templates made from a part's own holes.",
   "capabilities": [
     "commands@0.2"
   ],
@@ -12,8 +12,16 @@
   },
   "runtime": {
     "module": "workshop-jigs.wasm",
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 32,
+      "deadline_ms": 5000
+    },
     "commands": [
       "inspect.measure",
+      "inspect.hole_stacks",
+      "inspect.classify_points",
+      "model.faces",
       "solid.box",
       "solid.cylinder",
       "solid.extrude",
@@ -23,6 +31,8 @@
       "sketch.line",
       "sketch.arc.center_point",
       "sketch.circle.center",
+      "sketch.rectangle.rounded",
+      "sketch.slot.center_to_center",
       "sketch.finish",
       "view.fit",
       "plugin.preview"
@@ -35,7 +45,8 @@
           "drill-guide-block",
           "system32-mft-jig",
           "mft-bench-dog",
-          "clamping-square"
+          "clamping-square",
+          "drilling-template"
         ],
         "icon": "icons/workshop-jigs.svg"
       }
@@ -378,6 +389,194 @@
               "default": true
             }
           }
+        }
+      },
+      {
+        "name": "drilling-template",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Drilling Template from Part",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Template",
+          "x-solidcraft-icon": "icons/drilling-template.svg",
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Face on the wall",
+              "description": "The flat face of the part that will touch the wall. Every hole that opens square on it is marked.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Part & holes"
+            },
+            "up": {
+              "type": "string",
+              "title": "Up on the wall",
+              "description": "The part's direction that points up once it is mounted.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Automatic (Z, or Y for a part lying flat)"
+                },
+                {
+                  "const": "x",
+                  "title": "+X"
+                },
+                {
+                  "const": "-x",
+                  "title": "-X"
+                },
+                {
+                  "const": "y",
+                  "title": "+Y"
+                },
+                {
+                  "const": "-y",
+                  "title": "-Y"
+                },
+                {
+                  "const": "z",
+                  "title": "+Z"
+                },
+                {
+                  "const": "-z",
+                  "title": "-Z"
+                }
+              ]
+            },
+            "min_diameter": {
+              "type": "number",
+              "title": "Smallest hole",
+              "description": "Leaves out narrower holes. 0 = no limit.",
+              "unit": "mm",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 200.0
+            },
+            "max_diameter": {
+              "type": "number",
+              "title": "Largest hole",
+              "description": "Leaves out wider holes, such as a cable opening. 0 = no limit.",
+              "unit": "mm",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 200.0
+            },
+            "marking": {
+              "type": "string",
+              "title": "Holes in the template",
+              "default": "mark",
+              "x-solidcraft-section": "Marking",
+              "oneOf": [
+                {
+                  "const": "mark",
+                  "title": "Small holes for a pencil or punch"
+                },
+                {
+                  "const": "drill",
+                  "title": "Guides for the wall drill"
+                },
+                {
+                  "const": "original",
+                  "title": "Same size as in the part"
+                }
+              ]
+            },
+            "mark_diameter": {
+              "type": "number",
+              "title": "Marking hole diameter",
+              "unit": "mm",
+              "default": 3.0,
+              "minimum": 1.0,
+              "maximum": 10.0,
+              "x-solidcraft-visible-when": {
+                "field": "marking",
+                "eq": "mark"
+              }
+            },
+            "drill_diameter": {
+              "type": "number",
+              "title": "Wall drill diameter",
+              "unit": "mm",
+              "default": 6.0,
+              "minimum": 2.0,
+              "maximum": 30.0,
+              "x-solidcraft-visible-when": {
+                "field": "marking",
+                "eq": "drill"
+              }
+            },
+            "drill_clearance": {
+              "type": "number",
+              "title": "Clearance on the drill diameter",
+              "unit": "mm",
+              "default": 0.3,
+              "minimum": 0.0,
+              "maximum": 2.0,
+              "x-solidcraft-visible-when": {
+                "field": "marking",
+                "eq": "drill"
+              }
+            },
+            "slots": {
+              "type": "string",
+              "title": "Slots",
+              "default": "middle",
+              "oneOf": [
+                {
+                  "const": "middle",
+                  "title": "One mark in the middle"
+                },
+                {
+                  "const": "ends",
+                  "title": "One mark at each end"
+                }
+              ]
+            },
+            "sleeve_height": {
+              "type": "number",
+              "title": "Guide sleeve height (0 = none)",
+              "description": "A sleeve around every hole on the front, which keeps a drill square to the wall.",
+              "unit": "mm",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 40.0
+            },
+            "thickness": {
+              "type": "number",
+              "title": "Plate thickness",
+              "unit": "mm",
+              "default": 2.4,
+              "minimum": 1.2,
+              "maximum": 20.0,
+              "x-solidcraft-section": "Plate"
+            },
+            "margin": {
+              "type": "number",
+              "title": "Margin around the outer holes",
+              "unit": "mm",
+              "default": 12.0,
+              "minimum": 8.0,
+              "maximum": 60.0
+            },
+            "guides": {
+              "type": "boolean",
+              "title": "Arrow and centre notches",
+              "description": "The arrow is sunk into the front and points up. The notches show the middle of the hole pattern.",
+              "default": true
+            }
+          },
+          "required": [
+            "face"
+          ]
         }
       }
     ]
