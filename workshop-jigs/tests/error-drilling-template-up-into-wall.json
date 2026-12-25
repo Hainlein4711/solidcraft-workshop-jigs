@@ -1,0 +1,22 @@
+{
+  "entry": "drilling-template",
+  "design": "drilling-part-wall.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Part",
+        "index": 3,
+        "point": [
+          20.2,
+          0,
+          18.5
+        ]
+      }
+    ],
+    "up": "y"
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

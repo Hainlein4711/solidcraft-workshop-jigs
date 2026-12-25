@@ -1,0 +1,53 @@
+{
+  "entry": "drilling-template",
+  "design": "drilling-part-plate.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 5,
+        "point": [
+          50,
+          54.2,
+          0
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    },
+    "reply": {
+      "result": {
+        "marks": 4,
+        "keyholes": 1,
+        "size_mm": [
+          103,
+          61,
+          2.4
+        ],
+        "positions_mm": [
+          [
+            13.5,
+            13.5
+          ],
+          [
+            51.5,
+            13.5
+          ],
+          [
+            89.5,
+            13.5
+          ],
+          [
+            51.5,
+            47.5
+          ]
+        ]
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "entry": "drilling-template",
+  "design": "drilling-part-square.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 5,
+        "point": [
+          14.7,
+          35.2,
+          0
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

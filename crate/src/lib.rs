@@ -6,6 +6,7 @@ mod common;
 #[cfg(test)]
 mod probe;
 mod drill_guide_block;
+mod drilling_template;
 mod mft_bench_dog;
 mod router_radius_jig;
 mod system32_mft_jig;
@@ -21,8 +22,12 @@ mod component {
 
     use crate::common::{self, PlanError, Step};
     use crate::{
-        clamping_square, drill_guide_block, mft_bench_dog, router_radius_jig, system32_mft_jig,
+        clamping_square, drill_guide_block, drilling_template, mft_bench_dog, router_radius_jig,
+        system32_mft_jig,
     };
+
+    /// Most points `inspect.classify_points` takes at once.
+    const MAX_POINTS: usize = 256;
 
     struct Plugin;
 
@@ -38,6 +43,7 @@ mod component {
                 "system32-mft-jig" => run_grid(&params, preview),
                 "mft-bench-dog" => run_dog(&params),
                 "clamping-square" => run_square(&params),
+                "drilling-template" => run_template(&params),
                 other => Err(invalid("entry", format!("unknown entry: {other}"))),
             };
             if result.is_ok() {
@@ -125,6 +131,48 @@ mod component {
         let x = origin()?;
         let names = run_steps(&clamping_square::steps(&r, x), vec!["Clamping Square".into()])?;
         Ok(clamping_square::reply(&r, first(&names)).to_string())
+    }
+
+    fn run_template(params: &Value) -> Result<String, PluginError> {
+        let r = drilling_template::request(params).map_err(from_plan)?;
+        let faces = parse(&commands::run("model.faces", &json!({"body": r.body}).to_string())?)?;
+        let frame = drilling_template::frame(&r, &faces).map_err(from_plan)?;
+        let stacks = parse(&commands::run(
+            "inspect.hole_stacks",
+            &json!({"bodies": [r.body]}).to_string(),
+        )?)?;
+        let mut found = drilling_template::holes(&frame, &stacks).map_err(from_plan)?;
+        drilling_template::add_round_faces(&frame, &faces, &mut found);
+        let solid = inside(&r.body, &drilling_template::probes(&frame, &found))?;
+        let (mut holes, opened) = drilling_template::sort_holes(&r, &frame, &faces, found, &solid);
+        let mut keyholes = 0;
+        for o in &opened {
+            let solid = inside(&r.body, &drilling_template::walks(&frame, &holes, o))?;
+            if drilling_template::resolve_keyhole(&mut holes, o, &solid).map_err(from_plan)? {
+                keyholes += 1;
+            }
+        }
+        let marks = drilling_template::marks(&r, &holes).map_err(from_plan)?;
+        let plan = drilling_template::plan(&r, &marks);
+        let measured = commands::run("inspect.measure", "{}")?;
+        let x = common::origin_x(&parse(&measured)?);
+        let name = drilling_template::free_name(&measured);
+        let names = run_steps(&drilling_template::steps(&r, &plan, x, &name), vec![name])?;
+        Ok(drilling_template::reply(&r, &plan, keyholes, first(&names)).to_string())
+    }
+
+    /// Whether each point lies inside the body's material.
+    fn inside(body: &str, points: &[[f64; 3]]) -> Result<Vec<bool>, PluginError> {
+        let mut out = Vec::with_capacity(points.len());
+        for some in points.chunks(MAX_POINTS) {
+            let call = json!({"body": body, "points": some}).to_string();
+            let reply = parse(&commands::run("inspect.classify_points", &call)?)?;
+            out.extend(drilling_template::inside(&reply));
+        }
+        if out.len() != points.len() {
+            return Err(invalid("reply", "inspect.classify_points left out a point"));
+        }
+        Ok(out)
     }
 
     fn created(reply: &str, fallback: &str) -> String {
