@@ -69,7 +69,12 @@ mod component {
             if !step.creates
                 && let Some(target) = names.get(step.part)
             {
-                call["targets"] = json!([target]);
+                if call.get("body").is_some() {
+                    // solid.fillet names its body; the host may have renamed it on creation.
+                    call["body"] = json!(target);
+                } else {
+                    call["targets"] = json!([target]);
+                }
             }
             let reply = commands::run(step.command, &call.to_string())?;
             if step.command == common::SKETCH_CREATE {
