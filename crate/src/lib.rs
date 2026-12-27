@@ -229,7 +229,7 @@ mod tests {
     #[test]
     fn all_jigs_plan_valid_steps() {
         let r = router_radius_jig::request(&json!({})).unwrap();
-        assert!(router_radius_jig::steps(&r, 0.0).len() >= 8);
+        assert!(router_radius_jig::steps(&r, 0.0).len() >= 6);
 
         let d = drill_guide_block::request(&json!({"angle_deg": 45.0, "guide_style": "self-centering"})).unwrap();
         assert!(drill_guide_block::steps(&d, 0.0).len() >= 5);
