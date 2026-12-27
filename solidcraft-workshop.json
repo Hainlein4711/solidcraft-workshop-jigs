@@ -3,7 +3,7 @@
   "id": "workshop-jigs",
   "name": "Workshop Jigs",
   "kind": "plugin",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "licence": "Apache-2.0",
   "min_app_version": "0.68.0",
   "summary": "Shop jigs to print: drilling templates from a part's holes, router radius templates, drill guides, System 32 and MFT grids, bench dogs, clamping squares.",
@@ -23,7 +23,7 @@
   ],
   "permissions": [],
   "files": [
-    { "asset": "workshop-jigs-0.2.2.zip", "role": "package" },
+    { "asset": "workshop-jigs-0.2.3.zip", "role": "package" },
     { "path": "images/workshop-card.png", "role": "image" },
     { "path": "images/drilling-template.png", "role": "image" },
     { "path": "images/router-radius-jig.png", "role": "image" },
