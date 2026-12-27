@@ -3,6 +3,7 @@
 mod clamping_square;
 #[allow(dead_code)]
 mod common;
+mod host;
 #[cfg(test)]
 mod probe;
 mod drill_guide_block;
@@ -15,12 +16,12 @@ mod system32_mft_jig;
 mod component {
     wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
 
-    use craft::plugin::commands;
     use craft::plugin::types::{FieldFailure, PluginError};
     use exports::craft::plugin::entry::Guest;
     use serde_json::{Value, json};
 
     use crate::common::{self, PlanError, Step};
+    use crate::host::commands;
     use crate::{
         clamping_square, drill_guide_block, drilling_template, mft_bench_dog, router_radius_jig,
         system32_mft_jig,
@@ -33,24 +34,29 @@ mod component {
 
     impl Guest for Plugin {
         fn execute(entry: String, params: String) -> Result<String, PluginError> {
-            let params: Value =
-                serde_json::from_str(&params).map_err(|e| invalid("params", e.to_string()))?;
-            common::object(&params).map_err(from_plan)?;
-            let preview = is_preview();
-            let result = match entry.as_str() {
-                "router-radius-jig" => run_radius(&params),
-                "drill-guide-block" => run_drill(&params),
-                "system32-mft-jig" => run_grid(&params, preview),
-                "mft-bench-dog" => run_dog(&params),
-                "clamping-square" => run_square(&params),
-                "drilling-template" => run_template(&params),
-                other => Err(invalid("entry", format!("unknown entry: {other}"))),
-            };
-            if result.is_ok() {
-                let _ = commands::run("view.fit", "{}");
-            }
-            result
+            commands::start();
+            run_entry(&entry, &params).map_err(|e| commands::name_field(&entry, e))
         }
+    }
+
+    fn run_entry(entry: &str, params: &str) -> Result<String, PluginError> {
+        let params: Value =
+            serde_json::from_str(params).map_err(|e| invalid("params", e.to_string()))?;
+        common::object(&params).map_err(from_plan)?;
+        let preview = is_preview();
+        let result = match entry {
+            "router-radius-jig" => run_radius(&params),
+            "drill-guide-block" => run_drill(&params),
+            "system32-mft-jig" => run_grid(&params, preview),
+            "mft-bench-dog" => run_dog(&params),
+            "clamping-square" => run_square(&params),
+            "drilling-template" => run_template(&params),
+            other => Err(invalid("entry", format!("unknown entry: {other}"))),
+        };
+        if result.is_ok() {
+            let _ = commands::run("view.fit", "{}");
+        }
+        result
     }
 
     fn is_preview() -> bool {
