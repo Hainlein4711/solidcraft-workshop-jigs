@@ -1,0 +1,10 @@
+{
+  "entry": "router-radius-jig",
+  "params": {
+    "guide_offset": 2.5
+  },
+  "expect": {
+    "model": { "body_count": 1 },
+    "reply": { "result": { "template_radii_mm": [7.5, 12.5, 17.5, 27.5] } }
+  }
+}

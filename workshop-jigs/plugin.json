@@ -1,7 +1,7 @@
 {
   "id": "workshop-jigs",
   "name": "Workshop Jigs",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "min_host_version": "0.68.0",
   "description": "Precision woodworking and shop jigs: 2/4-corner router radius templates, 90° and angled drill guides, System 32 & 96 mm MFT hole-grid jigs, 20 mm bench dogs, clamping squares, and drilling templates made from a part's own holes.",
   "capabilities": [
@@ -74,12 +74,12 @@
                 { "const": "4", "title": "4 radii (square plate)" }
               ]
             },
-            "r1": { "type": "number", "title": "Radius 1", "description": "Radius of the first corner of the jig.", "unit": "mm", "default": 10.0, "minimum": 3.0, "maximum": 60.0 },
-            "r2": { "type": "number", "title": "Radius 2", "description": "Radius of the second corner of the jig.", "unit": "mm", "default": 15.0, "minimum": 3.0, "maximum": 60.0 },
+            "r1": { "type": "number", "title": "Radius 1", "description": "Finished radius of the workpiece at the first corner.", "unit": "mm", "default": 10.0, "minimum": 3.0, "maximum": 60.0 },
+            "r2": { "type": "number", "title": "Radius 2", "description": "Finished radius of the workpiece at the second corner.", "unit": "mm", "default": 15.0, "minimum": 3.0, "maximum": 60.0 },
             "r3": {
               "type": "number",
               "title": "Radius 3",
-              "description": "Radius of the third corner of the jig.",
+              "description": "Finished radius of the workpiece at the third corner.",
               "unit": "mm",
               "default": 20.0,
               "minimum": 3.0,
@@ -89,7 +89,7 @@
             "r4": {
               "type": "number",
               "title": "Radius 4",
-              "description": "Radius of the fourth corner of the jig.",
+              "description": "Finished radius of the workpiece at the fourth corner.",
               "unit": "mm",
               "default": 30.0,
               "minimum": 3.0,
@@ -106,19 +106,10 @@
               "maximum": 20.0,
               "x-solidcraft-section": "Guide geometry"
             },
-            "fence_height": {
-              "type": "number",
-              "title": "Alignment fence height",
-              "description": "How far the fences reach over the edge of the workpiece to line the jig up.",
-              "unit": "mm",
-              "default": 10.0,
-              "minimum": 4.0,
-              "maximum": 25.0
-            },
             "guide_offset": {
               "type": "number",
               "title": "Guide bushing offset (0 = flush-trim bit)",
-              "description": "Added to every corner radius of the jig. Keep 0 for a flush-trim bit with a bearing.",
+              "description": "Half the difference between the bushing's outside diameter and the bit: 2.5 for a 17 mm bushing with a 12 mm bit. The jig gets that much smaller radii, so clamp it with its edges that far inside the edges of the workpiece.",
               "unit": "mm",
               "default": 0.0,
               "minimum": 0.0,

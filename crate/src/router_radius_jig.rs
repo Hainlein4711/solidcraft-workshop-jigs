@@ -4,12 +4,14 @@ use crate::common::{
     Block, OVERRUN, PlanError, Step, block_step, choice, cylinder_step, field, number, round,
 };
 
+const MIN_TEMPLATE_RADIUS: f64 = 1.0;
+
 #[derive(Debug, Clone)]
 pub struct RadiusJigRequest {
     pub corners: u32,
+    /// Corner radii of the template itself: the finished radii less the guide offset.
     pub radii: [f64; 4],
     pub plate_thickness: f64,
-    pub fence_height: f64,
     pub guide_offset: f64,
 }
 
@@ -21,29 +23,22 @@ pub fn request(params: &Value) -> Result<RadiusJigRequest, PlanError> {
     let r3 = number(params, "r3", 20.0, (3.0, 60.0))?;
     let r4 = number(params, "r4", 30.0, (3.0, 60.0))?;
     let plate_thickness = number(params, "plate_thickness", 8.0, (4.0, 20.0))?;
-    let fence_height = number(params, "fence_height", 10.0, (4.0, 25.0))?;
     let guide_offset = number(params, "guide_offset", 0.0, (0.0, 15.0))?;
 
-    let eff1 = r1 + guide_offset;
-    let eff2 = r2 + guide_offset;
-    let eff3 = r3 + guide_offset;
-    let eff4 = r4 + guide_offset;
-    let max_r = if corners == 2 {
-        eff1.max(eff2)
-    } else {
-        eff1.max(eff2).max(eff3).max(eff4)
-    };
-    if max_r > 70.0 {
+    // The bushing keeps the bit `guide_offset` away from the template, so the cut's radius is
+    // that much larger than the template's.
+    let radii = [r1, r2, r3, r4].map(|r| r - guide_offset);
+    let used = if corners == 2 { &radii[..2] } else { &radii[..] };
+    if used.iter().any(|r| *r < MIN_TEMPLATE_RADIUS) {
         return Err(field(
             "guide_offset",
-            "radius + guide_offset exceeds 70 mm plate envelope",
+            format!("must be at least {MIN_TEMPLATE_RADIUS} mm smaller than every radius"),
         ));
     }
     Ok(RadiusJigRequest {
         corners,
-        radii: [eff1, eff2, eff3, eff4],
+        radii,
         plate_thickness,
-        fence_height,
         guide_offset,
     })
 }
@@ -109,26 +104,6 @@ pub fn steps(r: &RadiusJigRequest, origin_x: f64) -> Vec<Step> {
         "cut",
     ));
 
-    // Two orthogonal alignment fences on bottom (Z = -fence_height..0 -> shifted up:
-    // Actually print upside down or fence on top Z = plate_thickness..plate_thickness + fence_height)
-    let fz0 = r.plate_thickness;
-    let fz1 = r.plate_thickness + r.fence_height;
-    let fence_t = 8.0;
-    out.push(block_step(
-        0,
-        false,
-        "",
-        &Block::centred((x0 + x1) / 2.0, y0 + 18.0, size_x * 0.45, fence_t, fz0, fz1),
-        "join",
-    ));
-    out.push(block_step(
-        0,
-        false,
-        "",
-        &Block::centred(x0 + 18.0, (y0 + y1) / 2.0, fence_t, size_y * 0.45, fz0, fz1),
-        "join",
-    ));
-
     out
 }
 
@@ -136,7 +111,29 @@ pub fn reply(r: &RadiusJigRequest, body: &str) -> Value {
     json!({
         "body": body,
         "corners": r.corners,
-        "effective_radii_mm": r.radii.map(round),
+        "template_radii_mm": r.radii[..r.corners as usize].iter().map(|x| round(*x)).collect::<Vec<_>>(),
         "guide_offset_mm": round(r.guide_offset)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_guide_bushing_makes_the_template_smaller() {
+        let plain = request(&json!({})).unwrap();
+        assert_eq!(plain.radii, [10.0, 15.0, 20.0, 30.0]);
+        // A 17 mm bushing with a 12 mm bit cuts 2.5 mm outside the template.
+        let offset = request(&json!({"guide_offset": 2.5})).unwrap();
+        assert_eq!(offset.radii, [7.5, 12.5, 17.5, 27.5]);
+    }
+
+    #[test]
+    fn the_offset_must_leave_a_radius() {
+        assert!(request(&json!({"r1": 10, "guide_offset": 9})).is_ok());
+        assert!(request(&json!({"r1": 10, "guide_offset": 9.5})).is_err());
+        // Radii 3 and 4 are not made with two corners.
+        assert!(request(&json!({"corners": "2", "r3": 3, "guide_offset": 5})).is_ok());
+    }
 }
