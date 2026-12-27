@@ -1,7 +1,7 @@
 {
   "id": "workshop-jigs",
   "name": "Workshop Jigs",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "min_host_version": "0.68.0",
   "description": "Precision woodworking and shop jigs: 2/4-corner router radius templates, 90° and angled drill guides, System 32 & 96 mm MFT hole-grid jigs, 20 mm bench dogs, clamping squares, and drilling templates made from a part's own holes.",
   "capabilities": [
@@ -66,6 +66,7 @@
             "corners": {
               "type": "string",
               "title": "Active corners",
+              "description": "Number of corners you can use as a template.",
               "default": "4",
               "x-solidcraft-section": "Corner radii",
               "oneOf": [
@@ -73,11 +74,12 @@
                 { "const": "4", "title": "4 radii (square plate)" }
               ]
             },
-            "r1": { "type": "number", "title": "Radius 1", "unit": "mm", "default": 10.0, "minimum": 3.0, "maximum": 60.0 },
-            "r2": { "type": "number", "title": "Radius 2", "unit": "mm", "default": 15.0, "minimum": 3.0, "maximum": 60.0 },
+            "r1": { "type": "number", "title": "Radius 1", "description": "Radius of the first corner of the jig.", "unit": "mm", "default": 10.0, "minimum": 3.0, "maximum": 60.0 },
+            "r2": { "type": "number", "title": "Radius 2", "description": "Radius of the second corner of the jig.", "unit": "mm", "default": 15.0, "minimum": 3.0, "maximum": 60.0 },
             "r3": {
               "type": "number",
               "title": "Radius 3",
+              "description": "Radius of the third corner of the jig.",
               "unit": "mm",
               "default": 20.0,
               "minimum": 3.0,
@@ -87,6 +89,7 @@
             "r4": {
               "type": "number",
               "title": "Radius 4",
+              "description": "Radius of the fourth corner of the jig.",
               "unit": "mm",
               "default": 30.0,
               "minimum": 3.0,
@@ -96,6 +99,7 @@
             "plate_thickness": {
               "type": "number",
               "title": "Plate thickness",
+              "description": "Thickness of the plate the router bit or bushing runs along.",
               "unit": "mm",
               "default": 8.0,
               "minimum": 4.0,
@@ -105,6 +109,7 @@
             "fence_height": {
               "type": "number",
               "title": "Alignment fence height",
+              "description": "How far the fences reach over the edge of the workpiece to line the jig up.",
               "unit": "mm",
               "default": 10.0,
               "minimum": 4.0,
@@ -113,6 +118,7 @@
             "guide_offset": {
               "type": "number",
               "title": "Guide bushing offset (0 = flush-trim bit)",
+              "description": "Added to every corner radius of the jig. Keep 0 for a flush-trim bit with a bearing.",
               "unit": "mm",
               "default": 0.0,
               "minimum": 0.0,
@@ -135,6 +141,7 @@
             "hole_diameter": {
               "type": "number",
               "title": "Drill / bushing bore diameter",
+              "description": "Diameter of the guide holes. Choose a little more than the drill, or the outside diameter of a metal bushing.",
               "unit": "mm",
               "default": 8.2,
               "minimum": 2.0,
@@ -144,6 +151,7 @@
             "angle_deg": {
               "type": "number",
               "title": "Bore angle (90 = vertical)",
+              "description": "Angle between the drill and the surface. 90 drills straight down.",
               "unit": "deg",
               "default": 90.0,
               "minimum": 15.0,
@@ -152,6 +160,7 @@
             "layout": {
               "type": "string",
               "title": "Hole layout",
+              "description": "One guide hole, or several in a row.",
               "default": "row",
               "oneOf": [
                 { "const": "single", "title": "Single bore" },
@@ -161,6 +170,7 @@
             "hole_count": {
               "type": "integer",
               "title": "Number of bores",
+              "description": "Number of guide holes in the row.",
               "default": 3,
               "minimum": 2,
               "maximum": 6,
@@ -169,6 +179,7 @@
             "hole_spacing": {
               "type": "number",
               "title": "Center-to-center spacing",
+              "description": "Distance between neighbouring holes, from middle to middle. It must be more than 2 mm larger than the hole.",
               "unit": "mm",
               "default": 32.0,
               "minimum": 10.0,
@@ -178,6 +189,7 @@
             "guide_style": {
               "type": "string",
               "title": "Alignment style",
+              "description": "A single fence rests against one edge. The U-channel grips the board on both sides and puts the hole in its middle.",
               "default": "edge-fence",
               "x-solidcraft-section": "Block & fence",
               "oneOf": [
@@ -188,6 +200,7 @@
             "workpiece_width": {
               "type": "number",
               "title": "Workpiece thickness / width",
+              "description": "Thickness of the board that goes into the channel. Measure it.",
               "unit": "mm",
               "default": 18.0,
               "minimum": 8.0,
@@ -197,6 +210,7 @@
             "block_height": {
               "type": "number",
               "title": "Guide height",
+              "description": "Height of the block. A higher block guides the drill better.",
               "unit": "mm",
               "default": 28.0,
               "minimum": 15.0,
@@ -219,6 +233,7 @@
             "standard": {
               "type": "string",
               "title": "Grid standard",
+              "description": "Choose the shelf-pin jig for cabinet sides or the 96 mm template for a workbench top.",
               "default": "system32",
               "x-solidcraft-section": "Standard",
               "oneOf": [
@@ -229,6 +244,7 @@
             "pin_holes": {
               "type": "integer",
               "title": "Number of 5 mm holes",
+              "description": "Number of guide holes in a row, 32 mm apart.",
               "default": 6,
               "minimum": 3,
               "maximum": 12,
@@ -237,6 +253,7 @@
             "edge_inset": {
               "type": "number",
               "title": "Edge inset",
+              "description": "Distance from the edge of the board to the middle of the holes. 37 mm is the System 32 value.",
               "unit": "mm",
               "default": 37.0,
               "minimum": 20.0,
@@ -246,6 +263,7 @@
             "mft_cols": {
               "type": "integer",
               "title": "MFT columns (96 mm pitch)",
+              "description": "Number of holes side by side in the template.",
               "default": 3,
               "minimum": 2,
               "maximum": 4,
@@ -254,6 +272,7 @@
             "mft_rows": {
               "type": "integer",
               "title": "MFT rows (96 mm pitch)",
+              "description": "Number of rows of holes in the template.",
               "default": 2,
               "minimum": 2,
               "maximum": 4,
@@ -262,6 +281,7 @@
             "mft_bushing": {
               "type": "string",
               "title": "MFT bore diameter",
+              "description": "Choose 20 mm for a Forstner bit, or 30 mm for a copy ring with a 20 mm router bit.",
               "default": "30mm-bushing",
               "x-solidcraft-visible-when": { "field": "standard", "eq": "mft-96" },
               "oneOf": [
@@ -272,6 +292,7 @@
             "thickness": {
               "type": "number",
               "title": "Jig thickness",
+              "description": "Thickness of the jig. A thicker jig guides the drill better.",
               "unit": "mm",
               "default": 10.0,
               "minimum": 5.0,
@@ -294,6 +315,7 @@
             "shaft_diameter": {
               "type": "number",
               "title": "Shaft diameter",
+              "description": "Diameter of the part that goes into the 20 mm bench hole. Slightly less than 20 mm lets it slide in.",
               "unit": "mm",
               "default": 19.9,
               "minimum": 19.0,
@@ -303,6 +325,7 @@
             "shaft_length": {
               "type": "number",
               "title": "Shaft length",
+              "description": "How far the dog goes into the bench.",
               "unit": "mm",
               "default": 22.0,
               "minimum": 12.0,
@@ -311,6 +334,7 @@
             "head_style": {
               "type": "string",
               "title": "Head style",
+              "description": "Square gives a straight edge to push against, round fits any angle, and low-profile stays under thin boards.",
               "default": "flat-stop",
               "x-solidcraft-section": "Head",
               "oneOf": [
@@ -322,6 +346,7 @@
             "head_height": {
               "type": "number",
               "title": "Head height",
+              "description": "How far the dog stands above the bench. Low-profile heads are at least 3 mm and at most 6 mm high.",
               "unit": "mm",
               "default": 15.0,
               "minimum": 3.0,
@@ -330,6 +355,7 @@
             "through_bore": {
               "type": "string",
               "title": "Center bore",
+              "description": "Adds a hole through the middle for an M8 screw.",
               "default": "m8",
               "oneOf": [
                 { "const": "none", "title": "Solid" },
@@ -353,6 +379,7 @@
             "leg_length": {
               "type": "number",
               "title": "Leg length",
+              "description": "Outside length of both legs.",
               "unit": "mm",
               "default": 140.0,
               "minimum": 70.0,
@@ -362,6 +389,7 @@
             "leg_width": {
               "type": "number",
               "title": "Leg width",
+              "description": "Width of both legs. It must be less than 60 % of the leg length.",
               "unit": "mm",
               "default": 28.0,
               "minimum": 16.0,
@@ -370,6 +398,7 @@
             "thickness": {
               "type": "number",
               "title": "Thickness",
+              "description": "Height of the square on the bench. A thicker square is stiffer.",
               "unit": "mm",
               "default": 22.0,
               "minimum": 12.0,
@@ -378,6 +407,7 @@
             "glue_relief": {
               "type": "number",
               "title": "Inside corner glue-relief radius",
+              "description": "Rounds out the inside corner so that squeezed-out glue does not stick to the square. 0 leaves it sharp.",
               "unit": "mm",
               "default": 6.0,
               "minimum": 0.0,
@@ -386,6 +416,7 @@
             "clamp_slots": {
               "type": "boolean",
               "title": "Add F-clamp pass-through slots",
+              "description": "Adds slots in both legs for the clamps.",
               "default": true
             }
           }
@@ -473,6 +504,7 @@
             "marking": {
               "type": "string",
               "title": "Holes in the template",
+              "description": "Small holes mark the spot, guides lead the wall drill, and same size copies the holes of the part.",
               "default": "mark",
               "x-solidcraft-section": "Marking",
               "oneOf": [
@@ -493,6 +525,7 @@
             "mark_diameter": {
               "type": "number",
               "title": "Marking hole diameter",
+              "description": "Diameter of the small holes. Choose it to fit your pencil or punch.",
               "unit": "mm",
               "default": 3.0,
               "minimum": 1.0,
@@ -505,6 +538,7 @@
             "drill_diameter": {
               "type": "number",
               "title": "Wall drill diameter",
+              "description": "Diameter of the drill you use in the wall.",
               "unit": "mm",
               "default": 6.0,
               "minimum": 2.0,
@@ -517,6 +551,7 @@
             "drill_clearance": {
               "type": "number",
               "title": "Clearance on the drill diameter",
+              "description": "Added to the drill diameter so that the drill turns freely in the guide.",
               "unit": "mm",
               "default": 0.3,
               "minimum": 0.0,
@@ -529,6 +564,7 @@
             "slots": {
               "type": "string",
               "title": "Slots",
+              "description": "Where a long hole in the part is marked: once in its middle, or at both ends.",
               "default": "middle",
               "oneOf": [
                 {
@@ -553,6 +589,7 @@
             "thickness": {
               "type": "number",
               "title": "Plate thickness",
+              "description": "Thickness of the template. A thicker plate guides the drill better.",
               "unit": "mm",
               "default": 2.4,
               "minimum": 1.2,
@@ -562,6 +599,7 @@
             "margin": {
               "type": "number",
               "title": "Margin around the outer holes",
+              "description": "How far the plate reaches past the outer holes.",
               "unit": "mm",
               "default": 12.0,
               "minimum": 8.0,
